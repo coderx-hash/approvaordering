@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gelo's Kitchen Display System (KDS)</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg: #f3f4f6;
+            --surface: #ffffff;
+            --primary: #e3000f; /* Brand Red */
+            --secondary: #f8c026; /* Brand Yellow */
+            --success: #10b981;
+            --dark: #1f2937;
+            --gray: #9ca3af;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- HEADER --- */
+        nav {
+            background: var(--dark);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
+        .brand { font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        .status-badge { font-size: 0.8rem; background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 20px; }
+        .btn-reset { background: #dc2626; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+        .btn-reset:hover { background: #b91c1c; }
+
+        /* --- MAIN BOARD --- */
+        .board {
+            flex: 1;
+            display: flex;
+            padding: 20px;
+            gap: 20px;
+            overflow: hidden;
+        }
+
+        .column {
+            flex: 1;
+            background: #e5e7eb;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .col-header {
+            padding: 20px;
+            background: var(--surface);
+            border-bottom: 2px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .col-title { font-weight: 800; text-transform: uppercase; color: var(--dark); display: flex; align-items: center; gap: 10px; }
+        .count-badge { background: var(--dark); color: white; padding: 2px 10px; border-radius: 12px; font-size: 0.9rem; }
+
+        /* Specific Header Colors */
+        .col-pending .col-header { border-top: 5px solid var(--secondary); }
+        .col-ready .col-header { border-top: 5px solid var(--success); }
+
+        /* TICKET LIST */
+        .ticket-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* TICKET CARD */
+        .ticket {
+            background: var(--surface);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-left: 6px solid transparent;
+            animation: slideUp 0.3s ease;
+            position: relative;
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .ticket.pending { border-left-color: var(--secondary); }
+        .ticket.ready { border-left-color: var(--success); opacity: 0.9; }
+
+        .t-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
+        .t-queue { font-size: 1.8rem; font-weight: 900; color: var(--dark); line-height: 1; }
+        .t-table { font-size: 1rem; color: var(--gray); font-weight: 600; margin-top: 5px; }
+        .t-time { font-size: 0.75rem; color: var(--gray); background: #f3f4f6; padding: 4px 8px; border-radius: 4px; }
+
+        .t-items { border-top: 1px dashed #e5e7eb; border-bottom: 1px dashed #e5e7eb; padding: 10px 0; margin-bottom: 15px; }
+        .item-row { display: flex; justify-content: space-between; font-size: 0.95rem; margin-bottom: 6px; color: #374151; }
+        .item-qty { font-weight: 800; margin-right: 10px; color: var(--dark); }
+
+        /* BUTTONS */
+        .btn-action {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-cook { background: var(--secondary); color: #4b3802; }
+        .btn-cook:hover { background: #eab308; }
+
+        .btn-serve { background: var(--success); color: white; }
+        .btn-serve:hover { background: #059669; }
+
+        /* Empty State */
+        .empty-msg { text-align: center; color: var(--gray); margin-top: 50px; font-style: italic; }
+
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="brand">
+            <i class="fas fa-utensils"></i> KITCHEN DISPLAY SYSTEM
+        </div>
+        <div style="display:flex; gap:15px; align-items:center;">
+            <span class="status-badge"><i class="fas fa-wifi"></i> Connected</span>
+            <button class="btn-reset" onclick="resetSystem()"><i class="fas fa-trash"></i> Clear All</button>
+        </div>
+    </nav>
+
+    <div class="board">
+        
+        <div class="column col-pending">
+            <div class="col-header">
+                <div class="col-title"><i class="fas fa-fire"></i> Incoming Orders</div>
+                <span class="count-badge" id="count-pending">0</span>
+            </div>
+            <div class="ticket-list" id="list-pending">
+                </div>
+        </div>
+
+        <div class="column col-ready">
+            <div class="col-header">
+                <div class="col-title"><i class="fas fa-check-circle"></i> Ready for Pickup</div>
+                <span class="count-badge" id="count-ready">0</span>
+            </div>
+            <div class="ticket-list" id="list-ready">
+                </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- CONFIG ---
+        const DB_KEY = 'kiosk_db'; // Must match key in Kiosk/Monitor files
+        
+        // --- INIT ---
+        window.onload = () => {
+            renderOrders();
+            // Auto-refresh every 2 seconds to check for new orders
+            setInterval(renderOrders, 2000);
+        };
+
+        // --- MAIN RENDER FUNCTION ---
+        function renderOrders() {
+            const raw = localStorage.getItem(DB_KEY);
+            const orders = raw ? JSON.parse(raw) : [];
+
+            // Containers
+            const pendingList = document.getElementById('list-pending');
+            const readyList = document.getElementById('list-ready');
+
+            // Store current HTML to compare (simple flicker prevention)
+            let newPendingHTML = "";
+            let newReadyHTML = "";
+
+            let pCount = 0;
+            let rCount = 0;
+
+            // Sort logic: Oldest pending first, Ready items also oldest first
+            orders.forEach(order => {
+                if(order.status === 'served') return; // Skip served history
+
+                // Create Card HTML
+                const cardHTML = createTicket(order);
+
+                if(order.status === 'pending') {
+                    newPendingHTML += cardHTML;
+                    pCount++;
+                } else if(order.status === 'ready') {
+                    newReadyHTML += cardHTML;
+                    rCount++;
+                }
+            });
+
+            // Update DOM
+            pendingList.innerHTML = pCount > 0 ? newPendingHTML : `<div class="empty-msg">No pending orders</div>`;
+            readyList.innerHTML = rCount > 0 ? newReadyHTML : `<div class="empty-msg">No ready orders</div>`;
+
+            // Update Counts
+            document.getElementById('count-pending').innerText = pCount;
+            document.getElementById('count-ready').innerText = rCount;
+        }
+
+        // --- HELPER: CREATE TICKET HTML ---
+        function createTicket(order) {
+            // Group duplicate items (e.g., 2x Coke)
+            const itemCounts = {};
+            order.items.forEach(i => {
+                itemCounts[i.name] = (itemCounts[i.name] || 0) + 1;
+            });
+
+            const itemsHTML = Object.entries(itemCounts).map(([name, count]) => `
+                <div class="item-row">
+                    <span><span class="item-qty">${count}x</span> ${name}</span>
+                </div>
+            `).join('');
+
+            // Calculate time elapsed
+            const minsAgo = Math.floor((Date.now() - order.timestamp) / 60000);
+            const timeText = minsAgo < 1 ? "Just now" : `${minsAgo} min ago`;
+
+            // Determine Button Action based on status
+            let btnAction = "";
+            if(order.status === 'pending') {
+                btnAction = `
+                    <button class="btn-action btn-cook" onclick="moveStatus(${order.id}, 'ready')">
+                        <i class="fas fa-bell"></i> Mark as Ready
+                    </button>`;
+            } else {
+                btnAction = `
+                    <button class="btn-action btn-serve" onclick="moveStatus(${order.id}, 'served')">
+                        <i class="fas fa-check"></i> Complete / Serve
+                    </button>`;
+            }
+
+            return `
+                <div class="ticket ${order.status}">
+                    <div class="t-header">
+                        <div>
+                            <div class="t-queue">${order.queue}</div>
+                            <div class="t-table">Table ${order.table}</div>
+                        </div>
+                        <div class="t-time">${timeText}</div>
+                    </div>
+                    <div class="t-items">
+                        ${itemsHTML}
+                    </div>
+                    ${btnAction}
+                </div>
+            `;
+        }
+
+        // --- ACTION: CHANGE STATUS ---
+        window.moveStatus = (id, newStatus) => {
+            const raw = localStorage.getItem(DB_KEY);
+            let orders = raw ? JSON.parse(raw) : [];
+
+            const index = orders.findIndex(o => o.id === id);
+            if(index !== -1) {
+                orders[index].status = newStatus;
+                localStorage.setItem(DB_KEY, JSON.stringify(orders));
+                renderOrders(); // Refresh instantly
+            }
+        };
+
+        // --- ACTION: RESET ALL ---
+        window.resetSystem = () => {
+            if(confirm("WARNING: This will delete ALL active orders history. Continue?")) {
+                localStorage.removeItem(DB_KEY);
+                renderOrders();
+            }
+        };
+
+    </script>
+</body>
+</html>
