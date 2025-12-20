@@ -3,26 +3,29 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gelo's Kitchen Display System (KDS)</title>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <title>Chef's KDS - Control Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Roboto+Mono:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     <style>
         :root {
-            --bg: #f3f4f6;
-            --surface: #ffffff;
-            --primary: #e3000f; /* Brand Red */
-            --secondary: #f8c026; /* Brand Yellow */
-            --success: #10b981;
-            --dark: #1f2937;
-            --gray: #9ca3af;
+            --bg-dark: #0f172a; 
+            --card-bg: rgba(30, 41, 59, 0.85); /* Slightly less transparent for readability */
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            
+            --color-prep: #f59e0b; /* Amber for Pending */
+            --color-ready: #10b981; /* Emerald for Ready */
+            --glow-ready: rgba(16, 185, 129, 0.4);
+            --danger: #ef4444;
         }
 
+        * { box-sizing: border-box; }
+
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg);
             margin: 0;
+            background: radial-gradient(circle at top right, #1e293b, var(--bg-dark));
+            color: var(--text-main);
+            font-family: 'Poppins', sans-serif;
             height: 100vh;
             display: flex;
             flex-direction: column;
@@ -30,270 +33,456 @@
         }
 
         /* --- HEADER --- */
-        nav {
-            background: var(--dark);
-            color: white;
+        header {
+            background: rgba(15, 23, 42, 0.95);
             padding: 15px 30px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
             z-index: 10;
         }
-        .brand { font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
-        .status-badge { font-size: 0.8rem; background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 20px; }
-        .btn-reset { background: #dc2626; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; }
-        .btn-reset:hover { background: #b91c1c; }
 
-        /* --- MAIN BOARD --- */
-        .board {
-            flex: 1;
+        .brand {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            background: -webkit-linear-gradient(45deg, #fff, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
             display: flex;
-            padding: 20px;
-            gap: 20px;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .header-controls { display: flex; gap: 15px; }
+        
+        .btn-reset {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid #ef4444;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.85rem;
+        }
+        .btn-reset:hover { background: #ef4444; color: white; }
+
+        /* --- BOARD LAYOUT --- */
+        .board {
+            display: flex;
+            flex: 1;
+            height: 100%;
             overflow: hidden;
+        }
+
+        .divider {
+            width: 1px;
+            background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.1), transparent);
         }
 
         .column {
             flex: 1;
-            background: #e5e7eb;
-            border-radius: 12px;
+            padding: 20px;
             display: flex;
             flex-direction: column;
-            overflow: hidden;
+            background: rgba(0,0,0,0.2);
+            overflow-y: hidden; /* Scroll handles inside container */
         }
 
         .col-header {
-            padding: 20px;
-            background: var(--surface);
-            border-bottom: 2px solid #e5e7eb;
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .count-badge {
+            background: #334155;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            color: white;
+        }
+
+        /* Column Specifics */
+        .col-pending .col-header { 
+            color: var(--color-prep); 
+            border-color: rgba(245, 158, 11, 0.3);
+            text-shadow: 0 0 10px rgba(245, 158, 11, 0.2);
+        }
+        .col-ready .col-header { 
+            color: var(--color-ready); 
+            border-color: rgba(16, 185, 129, 0.3);
+            text-shadow: 0 0 10px var(--glow-ready);
+        }
+        .col-ready { background: rgba(16, 185, 129, 0.03); }
+
+        /* --- TICKET GRID --- */
+        .ticket-container {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); /* Responsive Grid */
+            grid-auto-rows: max-content;
+            gap: 20px;
+            align-content: start;
+        }
+
+        /* Scrollbar Styling */
+        .ticket-container::-webkit-scrollbar { width: 6px; }
+        .ticket-container::-webkit-scrollbar-track { background: transparent; }
+        .ticket-container::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+
+        /* --- TICKET CARD --- */
+        .ticket {
+            background: var(--card-bg);
+            border: 1px solid rgba(255,255,255,0.05);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+            transition: all 0.2s ease;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .ticket:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.2); }
+
+        /* Ticket Color Strips */
+        .ticket.pending { border-top: 4px solid var(--color-prep); }
+        .ticket.ready { border-top: 4px solid var(--color-ready); box-shadow: 0 0 15px rgba(16, 185, 129, 0.1); }
+
+        /* Ticket Header */
+        .t-head {
+            padding: 15px;
+            background: rgba(0,0,0,0.2);
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
-        .col-title { font-weight: 800; text-transform: uppercase; color: var(--dark); display: flex; align-items: center; gap: 10px; }
-        .count-badge { background: var(--dark); color: white; padding: 2px 10px; border-radius: 12px; font-size: 0.9rem; }
+        .t-queue {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+        .t-meta { text-align: right; }
+        .t-table { font-size: 0.9rem; font-weight: 600; color: var(--text-muted); display: block; }
+        .t-time { font-size: 0.75rem; color: #64748b; font-style: italic; }
 
-        /* Specific Header Colors */
-        .col-pending .col-header { border-top: 5px solid var(--secondary); }
-        .col-ready .col-header { border-top: 5px solid var(--success); }
-
-        /* TICKET LIST */
-        .ticket-list {
+        /* Ticket Body (Items) */
+        .t-body {
+            padding: 15px;
             flex: 1;
-            overflow-y: auto;
-            padding: 20px;
+        }
+        .item-row {
             display: flex;
-            flex-direction: column;
-            gap: 15px;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            border-bottom: 1px dashed rgba(255,255,255,0.1);
+            padding-bottom: 8px;
+        }
+        .item-row:last-child { border-bottom: none; margin-bottom: 0; }
+        .qty { 
+            font-weight: 700; 
+            margin-right: 12px; 
+            color: var(--text-main);
+            min-width: 25px;
+        }
+        .name { color: #cbd5e1; }
+
+        /* Ticket Footer (Buttons) */
+        .t-footer {
+            padding: 10px 15px 15px;
         }
 
-        /* TICKET CARD */
-        .ticket {
-            background: var(--surface);
-            border-radius: 8px;
-            padding: 20px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-            border-left: 6px solid transparent;
-            animation: slideUp 0.3s ease;
-            position: relative;
-        }
-        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        .ticket.pending { border-left-color: var(--secondary); }
-        .ticket.ready { border-left-color: var(--success); opacity: 0.9; }
-
-        .t-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; }
-        .t-queue { font-size: 1.8rem; font-weight: 900; color: var(--dark); line-height: 1; }
-        .t-table { font-size: 1rem; color: var(--gray); font-weight: 600; margin-top: 5px; }
-        .t-time { font-size: 0.75rem; color: var(--gray); background: #f3f4f6; padding: 4px 8px; border-radius: 4px; }
-
-        .t-items { border-top: 1px dashed #e5e7eb; border-bottom: 1px dashed #e5e7eb; padding: 10px 0; margin-bottom: 15px; }
-        .item-row { display: flex; justify-content: space-between; font-size: 0.95rem; margin-bottom: 6px; color: #374151; }
-        .item-qty { font-weight: 800; margin-right: 10px; color: var(--dark); }
-
-        /* BUTTONS */
         .btn-action {
             width: 100%;
             padding: 12px;
             border: none;
-            border-radius: 6px;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
             font-weight: 700;
-            cursor: pointer;
             text-transform: uppercase;
-            font-size: 0.9rem;
-            transition: 0.2s;
+            cursor: pointer;
             display: flex;
             justify-content: center;
             align-items: center;
             gap: 8px;
+            transition: all 0.2s;
         }
-        
-        .btn-cook { background: var(--secondary); color: #4b3802; }
-        .btn-cook:hover { background: #eab308; }
 
-        .btn-serve { background: var(--success); color: white; }
-        .btn-serve:hover { background: #059669; }
+        .btn-cook { 
+            background: var(--color-prep); 
+            color: #000; 
+            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.2);
+        }
+        .btn-cook:hover { background: #fbbf24; transform: scale(1.02); }
 
-        /* Empty State */
-        .empty-msg { text-align: center; color: var(--gray); margin-top: 50px; font-style: italic; }
+        .btn-serve { 
+            background: transparent; 
+            border: 1px solid var(--color-ready);
+            color: var(--color-ready); 
+        }
+        .btn-serve:hover { 
+            background: var(--color-ready); 
+            color: #000; 
+            box-shadow: 0 0 15px var(--glow-ready);
+        }
+
+        /* --- OVERLAY --- */
+        #start-overlay {
+            position: fixed; inset: 0; 
+            background: rgba(15, 23, 42, 0.98);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 100;
+            transition: opacity 0.5s ease;
+        }
+        .btn-launch {
+            padding: 15px 50px; font-size: 1.2rem; font-weight: bold;
+            background: var(--color-ready); color: #000; border: none; border-radius: 50px;
+            cursor: pointer; margin-top: 20px;
+            box-shadow: 0 0 20px var(--glow-ready);
+        }
+        .btn-launch:hover { transform: scale(1.05); }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
 
     </style>
 </head>
 <body>
 
-    <nav>
+    <div id="start-overlay">
+        <h1 style="color:white; font-size:2.5rem; margin-bottom:5px;">KITCHEN DISPLAY</h1>
+        <p style="color:#64748b;">Touch to activate system & sync</p>
+        <button id="start-btn" class="btn-launch"><i class="fas fa-power-off"></i> OPEN KITCHEN</button>
+    </div>
+
+    <audio id="audio-ding" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"></audio>
+
+    <header>
         <div class="brand">
-            <i class="fas fa-utensils"></i> KITCHEN DISPLAY SYSTEM
+            <i class="fas fa-utensils"></i> CHEF STATION
         </div>
-        <div style="display:flex; gap:15px; align-items:center;">
-            <span class="status-badge"><i class="fas fa-wifi"></i> Connected</span>
-            <button class="btn-reset" onclick="resetSystem()"><i class="fas fa-trash"></i> Clear All</button>
+        <div class="header-controls">
+            <button class="btn-reset" onclick="resetOrders()"><i class="fas fa-trash"></i> CLEAR ALL</button>
         </div>
-    </nav>
+    </header>
 
     <div class="board">
-        
         <div class="column col-pending">
             <div class="col-header">
-                <div class="col-title"><i class="fas fa-fire"></i> Incoming Orders</div>
-                <span class="count-badge" id="count-pending">0</span>
+                <i class="fas fa-fire"></i> To Prepare <span id="count-pending" class="count-badge" style="background:rgba(245,158,11,0.2); color:#fbbf24; margin-left:10px;">0</span>
             </div>
-            <div class="ticket-list" id="list-pending">
+            <div id="grid-pending" class="ticket-container">
                 </div>
         </div>
+
+        <div class="divider"></div>
 
         <div class="column col-ready">
             <div class="col-header">
-                <div class="col-title"><i class="fas fa-check-circle"></i> Ready for Pickup</div>
-                <span class="count-badge" id="count-ready">0</span>
+                <i class="fas fa-check-circle"></i> Ready for Pickup <span id="count-ready" class="count-badge" style="background:rgba(16,185,129,0.2); color:#34d399; margin-left:10px;">0</span>
             </div>
-            <div class="ticket-list" id="list-ready">
+            <div id="grid-ready" class="ticket-container">
                 </div>
         </div>
-
     </div>
 
-    <script>
-        // --- CONFIG ---
-        const DB_KEY = 'kiosk_db'; // Must match key in Kiosk/Monitor files
-        
-        // --- INIT ---
-        window.onload = () => {
-            renderOrders();
-            // Auto-refresh every 2 seconds to check for new orders
-            setInterval(renderOrders, 2000);
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, query, orderBy, onSnapshot, doc, updateDoc, deleteDoc, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        // FIREBASE CONFIG (Copied from your Monitor code)
+        const firebaseConfig = {
+            apiKey: "AIzaSyDxmEuSOtR_SHPZu2LWCc6HG5U5HfgUlPM",
+            authDomain: "orderingsystem-9dcd9.firebaseapp.com",
+            projectId: "orderingsystem-9dcd9",
+            storageBucket: "orderingsystem-9dcd9.firebasestorage.app",
+            messagingSenderId: "879405920262",
+            appId: "1:879405920262:web:d677b534a4f374a4aa1387",
+            measurementId: "G-JHLBK4QB1B"
         };
 
-        // --- MAIN RENDER FUNCTION ---
-        function renderOrders() {
-            const raw = localStorage.getItem(DB_KEY);
-            const orders = raw ? JSON.parse(raw) : [];
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        
+        // Audio & Overlay
+        const audio = document.getElementById('audio-ding');
+        const startOverlay = document.getElementById('start-overlay');
+        const startBtn = document.getElementById('start-btn');
+        let isMuted = true;
 
-            // Containers
-            const pendingList = document.getElementById('list-pending');
-            const readyList = document.getElementById('list-ready');
+        startBtn.addEventListener('click', () => {
+            startOverlay.style.opacity = '0';
+            setTimeout(() => { startOverlay.style.display = 'none'; }, 500);
+            isMuted = false;
+            // Play silent sound to unlock browser audio policy
+            audio.play().then(() => { audio.pause(); audio.currentTime = 0; });
+            initRealtime();
+        });
 
-            // Store current HTML to compare (simple flicker prevention)
-            let newPendingHTML = "";
-            let newReadyHTML = "";
+        // Main Listener
+        function initRealtime() {
+            // Assuming you want to order by time created if possible, but for now simple query
+            const q = query(collection(db, "orders"));
 
+            onSnapshot(q, (snapshot) => {
+                const orders = [];
+                snapshot.forEach((doc) => {
+                    orders.push({ id: doc.id, ...doc.data() });
+                });
+                
+                // Sort client-side if timestamp exists, else raw
+                orders.sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
+                
+                renderBoard(orders);
+            });
+        }
+
+        let previousPendingCount = 0;
+
+        function renderBoard(orders) {
+            const pendingContainer = document.getElementById('grid-pending');
+            const readyContainer = document.getElementById('grid-ready');
+            
+            let pendingHTML = '';
+            let readyHTML = '';
             let pCount = 0;
             let rCount = 0;
 
-            // Sort logic: Oldest pending first, Ready items also oldest first
             orders.forEach(order => {
-                if(order.status === 'served') return; // Skip served history
+                if(order.status === 'served') return;
 
-                // Create Card HTML
-                const cardHTML = createTicket(order);
+                // Build Item List HTML
+                // Check if items exist, otherwise generic text
+                let itemsHTML = '';
+                if(order.items && Array.isArray(order.items)) {
+                    // Group duplicates
+                    const counts = {};
+                    order.items.forEach(i => { counts[i.name] = (counts[i.name] || 0) + 1; });
+                    
+                    itemsHTML = Object.entries(counts).map(([name, qty]) => `
+                        <div class="item-row">
+                            <span class="qty">${qty}x</span>
+                            <span class="name">${name}</span>
+                        </div>
+                    `).join('');
+                } else {
+                    itemsHTML = `<div class="item-row"><span class="name">No items details</span></div>`;
+                }
+
+                // Time Logic
+                const minsAgo = order.timestamp ? Math.floor((Date.now() - order.timestamp) / 60000) : 0;
+                const timeText = minsAgo < 1 ? 'Just now' : `${minsAgo}m ago`;
 
                 if(order.status === 'pending') {
-                    newPendingHTML += cardHTML;
                     pCount++;
-                } else if(order.status === 'ready') {
-                    newReadyHTML += cardHTML;
+                    pendingHTML += `
+                        <div class="ticket pending">
+                            <div class="t-head">
+                                <div class="t-queue" style="color:var(--color-prep)">${order.queue}</div>
+                                <div class="t-meta">
+                                    <span class="t-table">TBL ${order.table}</span>
+                                    <span class="t-time">${timeText}</span>
+                                </div>
+                            </div>
+                            <div class="t-body">
+                                ${itemsHTML}
+                            </div>
+                            <div class="t-footer">
+                                <button class="btn-action btn-cook" onclick="window.updateStatus('${order.id}', 'ready')">
+                                    <i class="fas fa-bell"></i> Mark Ready
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                } else if (order.status === 'ready') {
                     rCount++;
+                    readyHTML += `
+                        <div class="ticket ready">
+                             <div class="t-head">
+                                <div class="t-queue" style="color:var(--color-ready)">${order.queue}</div>
+                                <div class="t-meta">
+                                    <span class="t-table">TBL ${order.table}</span>
+                                    <span class="t-time">${timeText}</span>
+                                </div>
+                            </div>
+                            <div class="t-body">
+                                ${itemsHTML}
+                            </div>
+                            <div class="t-footer">
+                                <button class="btn-action btn-serve" onclick="window.updateStatus('${order.id}', 'served')">
+                                    <i class="fas fa-check"></i> Complete
+                                </button>
+                            </div>
+                        </div>
+                    `;
                 }
             });
 
             // Update DOM
-            pendingList.innerHTML = pCount > 0 ? newPendingHTML : `<div class="empty-msg">No pending orders</div>`;
-            readyList.innerHTML = rCount > 0 ? newReadyHTML : `<div class="empty-msg">No ready orders</div>`;
-
-            // Update Counts
+            pendingContainer.innerHTML = pendingHTML;
+            readyContainer.innerHTML = readyHTML;
+            
             document.getElementById('count-pending').innerText = pCount;
             document.getElementById('count-ready').innerText = rCount;
-        }
 
-        // --- HELPER: CREATE TICKET HTML ---
-        function createTicket(order) {
-            // Group duplicate items (e.g., 2x Coke)
-            const itemCounts = {};
-            order.items.forEach(i => {
-                itemCounts[i.name] = (itemCounts[i.name] || 0) + 1;
-            });
-
-            const itemsHTML = Object.entries(itemCounts).map(([name, count]) => `
-                <div class="item-row">
-                    <span><span class="item-qty">${count}x</span> ${name}</span>
-                </div>
-            `).join('');
-
-            // Calculate time elapsed
-            const minsAgo = Math.floor((Date.now() - order.timestamp) / 60000);
-            const timeText = minsAgo < 1 ? "Just now" : `${minsAgo} min ago`;
-
-            // Determine Button Action based on status
-            let btnAction = "";
-            if(order.status === 'pending') {
-                btnAction = `
-                    <button class="btn-action btn-cook" onclick="moveStatus(${order.id}, 'ready')">
-                        <i class="fas fa-bell"></i> Mark as Ready
-                    </button>`;
-            } else {
-                btnAction = `
-                    <button class="btn-action btn-serve" onclick="moveStatus(${order.id}, 'served')">
-                        <i class="fas fa-check"></i> Complete / Serve
-                    </button>`;
+            // Sound on new Pending Order
+            if(pCount > previousPendingCount && !isMuted) {
+                audio.currentTime = 0;
+                audio.play().catch(e => console.log(e));
             }
-
-            return `
-                <div class="ticket ${order.status}">
-                    <div class="t-header">
-                        <div>
-                            <div class="t-queue">${order.queue}</div>
-                            <div class="t-table">Table ${order.table}</div>
-                        </div>
-                        <div class="t-time">${timeText}</div>
-                    </div>
-                    <div class="t-items">
-                        ${itemsHTML}
-                    </div>
-                    ${btnAction}
-                </div>
-            `;
+            previousPendingCount = pCount;
         }
 
-        // --- ACTION: CHANGE STATUS ---
-        window.moveStatus = (id, newStatus) => {
-            const raw = localStorage.getItem(DB_KEY);
-            let orders = raw ? JSON.parse(raw) : [];
-
-            const index = orders.findIndex(o => o.id === id);
-            if(index !== -1) {
-                orders[index].status = newStatus;
-                localStorage.setItem(DB_KEY, JSON.stringify(orders));
-                renderOrders(); // Refresh instantly
+        // --- GLOBAL ACTIONS ---
+        
+        // 1. Update Status (Move Card)
+        window.updateStatus = async (id, newStatus) => {
+            try {
+                const orderRef = doc(db, "orders", id);
+                await updateDoc(orderRef, {
+                    status: newStatus
+                });
+                // No need to manually render, snapshot will trigger
+            } catch(e) {
+                console.error("Error updating:", e);
+                alert("Failed to update status");
             }
         };
 
-        // --- ACTION: RESET ALL ---
-        window.resetSystem = () => {
-            if(confirm("WARNING: This will delete ALL active orders history. Continue?")) {
-                localStorage.removeItem(DB_KEY);
-                renderOrders();
-            }
+        // 2. Clear All (For Reset)
+        window.resetOrders = async () => {
+            if(!confirm("Are you sure you want to clear ALL ACTIVE orders? This cannot be undone.")) return;
+            
+            const batch = writeBatch(db);
+            const q = query(collection(db, "orders"));
+            const snapshot = await getDocs(q);
+            
+            snapshot.forEach((doc) => {
+                batch.delete(doc.ref);
+            });
+
+            await batch.commit();
+            console.log("All cleared");
         };
 
     </script>
