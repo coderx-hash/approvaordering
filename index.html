@@ -25,7 +25,6 @@
             background: var(--bg-dark);
             color: var(--text-main);
             font-family: 'Poppins', sans-serif;
-            /* DESKTOP DEFAULT: Fixed height to allow inner scrolling */
             height: 100vh; 
             display: flex;
             flex-direction: column;
@@ -41,7 +40,7 @@
             align-items: center;
             box-shadow: 0 4px 10px rgba(0,0,0,0.3);
             z-index: 10;
-            flex-shrink: 0; /* Prevent header from shrinking */
+            flex-shrink: 0;
         }
 
         .brand {
@@ -61,14 +60,16 @@
             cursor: pointer;
             font-weight: bold;
             font-size: 0.8rem;
+            transition: 0.3s;
         }
+        .btn-reset:hover { background: #991b1b; color: white; }
 
         /* --- BOARD LAYOUT (DESKTOP) --- */
         .board {
             display: flex;
-            flex: 1; /* Take remaining height */
+            flex: 1; 
             height: 100%;
-            overflow: hidden; /* Hide outer scrollbar */
+            overflow: hidden; 
         }
 
         .column {
@@ -78,7 +79,7 @@
             flex-direction: column;
             background: rgba(255,255,255,0.02);
             border-right: 1px solid #334155;
-            min-width: 0; /* Fix for flexbox text overflow */
+            min-width: 0; 
         }
         .column:last-child { border-right: none; }
 
@@ -100,10 +101,9 @@
         /* --- CARD GRID --- */
         .ticket-container {
             flex: 1;
-            overflow-y: auto; /* Scroll inside the column */
-            padding-right: 5px; /* Space for scrollbar */
+            overflow-y: auto; 
+            padding-right: 5px; 
             display: grid;
-            /* Auto-fit magic: Adjusts columns based on screen width */
             grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); 
             grid-auto-rows: max-content;
             gap: 15px;
@@ -111,7 +111,6 @@
             padding-bottom: 50px;
         }
 
-        /* Custom Scrollbar */
         .ticket-container::-webkit-scrollbar { width: 6px; }
         .ticket-container::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
 
@@ -125,7 +124,7 @@
             position: relative;
             animation: slideUp 0.3s ease;
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            height: fit-content; /* Ensure it fits content */
+            height: fit-content; 
         }
 
         @keyframes slideUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
@@ -169,7 +168,6 @@
 
         .t-body { padding: 12px; flex: 1; }
         
-        /* FIX OVERLAP: Wrap long text */
         .item-row { 
             display: flex; 
             margin-bottom: 8px; 
@@ -181,11 +179,11 @@
             color: var(--color-prep); 
             font-weight: bold; 
             margin-right: 8px; 
-            min-width: 25px; /* Reserve space for qty */
+            min-width: 25px; 
             flex-shrink: 0;
         }
         .item-name {
-            word-break: break-word; /* Prevents text overflow */
+            word-break: break-word; 
             line-height: 1.4;
         }
 
@@ -195,7 +193,7 @@
             font-family: 'Poppins';
             border-radius: 0 0 10px 10px;
             transition: 0.2s;
-            margin-top: auto; /* Push to bottom if height varies */
+            margin-top: auto; 
         }
         .btn-cook { background: #334155; color: var(--color-prep); }
         .btn-cook:hover { background: var(--color-prep); color: black; }
@@ -204,47 +202,58 @@
 
         /* --- MOBILE LAYOUT FIX --- */
         @media (max-width: 900px) {
-            body { 
-                height: auto; /* Allow full page scroll */
-                overflow-y: auto; 
-            }
-            .board { 
-                display: flex; 
-                flex-direction: column; /* Stack columns */
-                height: auto;
-                overflow: visible;
-            }
-            .column { 
-                height: auto; 
-                overflow: visible; 
-                border-right: none; 
-                border-bottom: 4px solid #000;
-                padding-bottom: 30px;
-            }
-            .ticket-container {
-                display: grid;
-                grid-template-columns: 1fr; /* Full width cards on mobile */
-                overflow: visible; /* Use body scroll instead */
-                height: auto;
-                padding-right: 0;
-            }
+            body { height: auto; overflow-y: auto; }
+            .board { display: flex; flex-direction: column; height: auto; overflow: visible; }
+            .column { height: auto; overflow: visible; border-right: none; border-bottom: 4px solid #000; padding-bottom: 30px; }
+            .ticket-container { display: grid; grid-template-columns: 1fr; overflow: visible; height: auto; padding-right: 0; }
             .brand { font-size: 1rem; }
         }
 
-        /* OVERLAY */
+        /* --- UPDATED PREMIUM START OVERLAY --- */
         #start-overlay {
-            position: fixed; inset: 0; background: rgba(15,23,42,0.95);
-            display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50;
+            position: fixed; inset: 0; 
+            background: rgba(15, 23, 42, 0.98);
+            backdrop-filter: blur(5px);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            z-index: 50;
         }
-        .btn-go { padding: 15px 40px; font-size: 1.2rem; background: var(--color-ready); border: none; border-radius: 50px; font-weight: bold; cursor: pointer; }
+        
+        /* NEW BUTTON STYLE */
+        .btn-go { 
+            padding: 18px 50px; 
+            font-size: 1.3rem; 
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%); /* Burnt Orange Gradient */
+            color: white; 
+            border: none; 
+            border-radius: 50px; 
+            font-weight: 800; 
+            letter-spacing: 2px;
+            cursor: pointer; 
+            box-shadow: 0 10px 30px rgba(234, 88, 12, 0.5); /* Glowing Shadow */
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-transform: uppercase;
+        }
+        
+        .btn-go:hover {
+            transform: scale(1.05) translateY(-3px);
+            box-shadow: 0 15px 40px rgba(234, 88, 12, 0.7);
+            filter: brightness(1.1);
+        }
+
+        .btn-go:active {
+            transform: scale(0.95);
+        }
 
     </style>
 </head>
 <body>
 
     <div id="start-overlay">
-        <h1 style="color:white; margin-bottom:10px;">KITCHEN MONITOR</h1>
-        <button class="btn-go" id="start-btn">START SYSTEM</button>
+        <i class="fas fa-fire-burner" style="font-size: 4rem; color: #ea580c; margin-bottom: 20px;"></i>
+        <h1 style="color:white; margin-bottom:10px; font-weight:800; letter-spacing:1px;">KITCHEN DISPLAY</h1>
+        <p style="color:#94a3b8; margin-bottom: 30px;">Tap to Connect & Sync Orders</p>
+        <button class="btn-go" id="start-btn">LAUNCH SYSTEM</button>
     </div>
 
     <audio id="audio-ding" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3"></audio>
@@ -293,7 +302,8 @@
         const audio = document.getElementById('audio-ding');
 
         document.getElementById('start-btn').addEventListener('click', () => {
-            document.getElementById('start-overlay').style.display = 'none';
+            document.getElementById('start-overlay').style.opacity = '0';
+            setTimeout(() => { document.getElementById('start-overlay').style.display = 'none'; }, 500);
             audio.play().then(() => { audio.pause(); audio.currentTime = 0; });
             initApp();
         });
@@ -308,7 +318,7 @@
                 renderBoard(); 
             });
 
-            setInterval(renderBoard, 30000); // 30s Refresh for Time Ago
+            setInterval(renderBoard, 30000); 
         }
 
         function renderBoard() {
@@ -329,7 +339,6 @@
             localOrders.forEach(order => {
                 if(order.status === 'served') return;
 
-                // --- TIME FIX ---
                 let ts = order.timestamp;
                 if (ts && typeof ts === 'object' && ts.seconds) ts = ts.seconds * 1000;
                 if (!ts || ts < 1000000000000) ts = Date.now(); 
@@ -346,7 +355,6 @@
                     timeString = `${hrs}h ${remMins}m ago`;
                 }
 
-                // --- URGENT ---
                 const isUrgent = mins >= 10;
                 let urgentBanner = "";
                 let urgentClass = "";
@@ -356,7 +364,6 @@
                     urgentBanner = `<div class="urgent-flag"><i class="fas fa-exclamation-triangle"></i> FOLLOW UP</div>`;
                 }
 
-                // --- ITEMS (With overlap fix) ---
                 let itemsHTML = '<div style="color:#64748b; font-style:italic;">No items</div>';
                 if(order.items && order.items.length > 0) {
                     const counts = {};
